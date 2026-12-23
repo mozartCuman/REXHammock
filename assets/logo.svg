@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-labelledby="title">
+<title id="title">REXHammock — crown and hammock</title>
+<rect width="960" height="520" rx="20" fill="#0B1628"/>
+<g stroke="#405873" stroke-width="2" fill="#405873">
+<path d="M480 220L208 92M480 220L302 38M480 220L658 38M480 220L752 92M480 220L230 300M480 220L730 300M480 220V345" fill="none"/>
+<circle cx="208" cy="92" r="7"/><circle cx="302" cy="38" r="7"/><circle cx="658" cy="38" r="7"/><circle cx="752" cy="92" r="7"/><circle cx="230" cy="300" r="7"/><circle cx="730" cy="300" r="7"/><circle cx="480" cy="345" r="7"/>
+</g>
+<g stroke="#D3AC63" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M392 157L369 79L441 123L480 53L519 123L591 79L568 157Z M392 175H568"/>
+<path d="M249 152Q480 405 711 152M264 172Q480 313 696 172"/>
+<path d="M321 228Q480 358 639 228M385 264Q480 346 575 264M433 277Q480 370 527 277" stroke-width="2.5"/>
+</g>
+<g font-family="Arial,sans-serif" text-anchor="middle"><text x="480" y="415" font-size="60" font-weight="700" fill="#F1F4F8"><tspan fill="#D3AC63">REX</tspan>Hammock</text><text x="480" y="454" font-size="21" fill="#D8E0E9">Rest while your kingdom stays connected.</text><text x="480" y="488" font-size="15" letter-spacing="2" fill="#91A7BE">NETWORK · OBSERVABILITY · INTELLIGENCE · CONTROL</text></g>
+</svg>
