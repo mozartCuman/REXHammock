@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>REXHammock | Observatory</title>
+<link rel="icon" href="./assets/logo.svg"><style>
+:root{color-scheme:dark;--bg:#0b1628;--panel:#101f33;--line:#2b4058;--gold:#d3ac63;--muted:#9caec0;--text:#f1f4f8;--up:#4ed2a0;--down:#f17f7f;--degraded:#e8b85c;--unknown:#93a3b7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}main{max-width:1300px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:30px}h1 b{color:var(--gold)}h2{font-size:16px;margin-bottom:12px}small,.muted{color:var(--muted)}.eyebrow{letter-spacing:2px;font-size:11px;color:var(--gold)}.tag{border:1px solid var(--gold);color:var(--gold);padding:7px 12px;border-radius:6px;font-size:12px}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:24px 0}button,select{font:inherit;background:#172a41;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:9px 12px}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--gold)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}.metric{font-size:32px;font-weight:650;color:var(--gold);margin:8px 0 4px}.main-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-top:12px}.wide{margin-top:12px}.map{width:100%;background:#0c192b;border-radius:7px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}td,th{padding:11px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:500}.up{color:var(--up)}.down{color:var(--down)}.degraded{color:var(--degraded)}.unknown{color:var(--unknown)}.events{max-height:260px;overflow:auto}footer{margin-top:20px;color:var(--muted);font-size:12px}@media(max-width:800px){.main-grid{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}main{padding:14px}}
+</style></head><body><main><header><div><p class="eyebrow">REX SYSTEMS / STANDALONE LAB</p><h1><b>REX</b>Hammock</h1><p class="muted">Network observatory · v0.1.0-demo</p></div><span class="tag">SYNTHETIC TELEMETRY · NOT LIVE</span></header>
+<div class="toolbar"><label for="scenario">Scenario</label><select id="scenario"><option value="normal">Normal operations</option><option value="outage">Bahia outage</option><option value="degraded">Santa Catarina degradation</option><option value="missing">Lisbon observer missing</option></select><button id="pause">Pause</button><button id="step">Step</button><button id="reset">Reset</button><span class="muted" id="clock"></span></div>
+<section class="grid" aria-label="Metrics"><article class="card"><small>Availability · known samples</small><p class="metric" id="availability">—</p><small>Rolling 60 ticks</small></article><article class="card"><small>Observation coverage</small><p class="metric" id="coverage">—</p><small>Known / expected samples</small></article><article class="card"><small>Mean response latency</small><p class="metric" id="latency">—</p><small>Responding samples only</small></article><article class="card"><small>Current affected observers</small><p class="metric" id="affected">—</p><small>Down, degraded or unknown</small></article></section>
+<div class="main-grid"><section class="card"><h2>Regional observatory</h2><p class="muted">Illustrative locations and links; not measured Internet paths.</p><svg class="map" id="map" viewBox="0 0 660 430" role="img" aria-label="Schematic map of six simulated observation points"></svg><p class="muted">● <span class="up">Up</span> &nbsp; ● <span class="degraded">Degraded</span> &nbsp; ● <span class="down">Down</span> &nbsp; ● <span class="unknown">Unknown</span></p></section>
+<section class="card"><h2>Observer status</h2><div class="scroll"><table><thead><tr><th>Observer</th><th>State</th><th>Latency</th><th>Avail.</th></tr></thead><tbody id="observers"></tbody></table></div></section></div>
+<section class="card wide"><h2>Incident timeline</h2><div class="events"><table><thead><tr><th>Tick</th><th>Observer</th><th>Previous</th><th>Current</th></tr></thead><tbody id="events"></tbody></table></div></section>
+<footer>REXHammock · Synthetic demonstration. No network requests to observation targets, no production data, no persistence. All rights reserved.</footer>
+</main><script type="module">
+import {nodes,advance,summarize} from './src/core.mjs';
+const $=id=>document.getElementById(id);
+let state={history:[],events:[]},tick=0,running=true;
+const fmt=(n,suffix)=>n===null?'—':n.toFixed(1)+suffix;
+const colors={up:'#4ed2a0',down:'#f17f7f',degraded:'#e8b85c',unknown:'#93a3b7'};
+function render(){
+ const current=state.history.at(-1)?.rows??[],all=state.history.flatMap(x=>x.rows),m=summarize(all);
+ $('availability').textContent=fmt(m.availability,'%');$('coverage').textContent=fmt(m.coverage,'%');$('latency').textContent=fmt(m.meanLatency,' ms');$('affected').textContent=current.filter(x=>x.state!=='up').length;
+ $('clock').textContent='Tick '+(tick-1)+' · '+state.history.length+'/60 samples per observer';
+ $('observers').innerHTML=nodes.map(n=>{const s=current.find(x=>x.id===n.id);const a=summarize(all.filter(x=>x.id===n.id));return '<tr><td>'+n.name+'</td><td class="'+s.state+'">'+s.state.toUpperCase()+'</td><td>'+(s.latency===null?'—':s.latency+' ms')+'</td><td>'+fmt(a.availability,'%')+'</td></tr>'}).join('');
+ $('events').innerHTML=state.events.length?state.events.map(e=>'<tr><td>'+e.tick+'</td><td>'+nodes.find(n=>n.id===e.id).name+'</td><td class="'+e.from+'">'+e.from+'</td><td class="'+e.to+'">'+e.to+'</td></tr>').join(''):'<tr><td colspan="4" class="muted">No state transitions observed yet.</td></tr>';
+ const links=[['rj','sp'],['rj','ba'],['sp','sc'],['sp','us'],['ba','pt']];
+ let svg='<g stroke="#243951" stroke-width="1">';
+ for(let x=0;x<660;x+=40)svg+='<path d="M'+x+' 0V430"/>';
+ for(let y=0;y<430;y+=40)svg+='<path d="M0 '+y+'H660"/>';
+ svg+='</g><g fill="#20354c" stroke="#354e67" stroke-width="1.3"><path d="M86 72L166 40 263 55 290 112 258 150 226 166 215 213 178 193 147 141 103 115Z"/><path d="M239 218L310 210 390 258 384 331 345 390 310 420 284 350 269 285Z"/><path d="M432 82L509 68 586 91 603 128 541 155 520 196 477 174 445 139Z"/><path d="M454 188L527 186 567 225 539 308 492 332 457 268Z"/></g>';
+ for(const [a,b] of links){const p=nodes.find(n=>n.id===a),q=nodes.find(n=>n.id===b);const bad=[a,b].some(i=>current.find(r=>r.id===i).state!=='up');svg+='<path d="M'+p.x+' '+p.y+'L'+q.x+' '+q.y+'" fill="none" stroke="'+(bad?'#9a7950':'#4d789b')+'" stroke-width="2" stroke-dasharray="5 4"/>'}
+ for(const n of nodes){const s=current.find(r=>r.id===n.id);svg+='<circle cx="'+n.x+'" cy="'+n.y+'" r="7" fill="'+colors[s.state]+'" stroke="#0b1628" stroke-width="2"/><text x="'+(n.x+12)+'" y="'+(n.y+4)+'" fill="#e5edf7" font-size="12">'+n.name+'</text>'}
+ $('map').innerHTML=svg;
+}
+function step(){state=advance(state,tick++,$('scenario').value);render()}
+$('pause').onclick=()=>{running=!running;$('pause').textContent=running?'Pause':'Resume'};
+$('step').onclick=step;$('reset').onclick=()=>{state={history:[],events:[]};tick=0;$('scenario').value='normal';step()};
+$('scenario').onchange=step;step();setInterval(()=>{if(running)step()},1500);
+</script></body></html>
