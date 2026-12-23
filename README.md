@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.svg" alt="REXHammock — crown and hammock" width="720" />
+
 # R E X H A M M O C K
 
 ### NETWORK OBSERVABILITY & INFRASTRUCTURE INTELLIGENCE
@@ -7,7 +9,7 @@
 *The king rests. The network never sleeps.*
 
 ![REX Systems](https://img.shields.io/badge/REX-SYSTEMS-C7A66A?style=for-the-badge&labelColor=0B1628)
-![Status](https://img.shields.io/badge/STATUS-RESEARCH_%26_DEVELOPMENT-0B1628?style=for-the-badge)
+![Status](https://img.shields.io/badge/STATUS-0.1.0--DEMO-0B1628?style=for-the-badge)
 ![Architecture](https://img.shields.io/badge/ARCHITECTURE-MODULAR-0B1628?style=for-the-badge)
 ![Rights](https://img.shields.io/badge/RIGHTS-RESERVED-C7A66A?style=for-the-badge&labelColor=0B1628)
 
@@ -33,7 +35,7 @@ REXHammock is intended to operate as an independent system, with explicit integr
 
 ## 02 / Capabilities
 
-The following capabilities define the target scope of the standalone edition. They are not a claim that all modules are implemented or publicly available.
+The following capabilities define the long-term target scope. The public standalone demo implements synthetic health states, latency, regional visualization, rolling metrics and a state-transition timeline. Live probes, persistent telemetry and integration adapters remain future work.
 
 | Domain | Intended capability |
 | :--- | :--- |
@@ -106,20 +108,78 @@ Route information is an observation from a particular vantage point, not a guara
 
 | Phase | Objective | Public status |
 | :--- | :--- | :--- |
-| I · Foundation | Define standalone architecture, scope and telemetry contracts | Documentation |
-| II · Laboratory | Build reproducible synthetic targets and local probes | Planned for public edition |
-| III · Observatory | Implement metric history and health-state visualization | Planned for public edition |
-| IV · Geography | Add regional observers and geographic correlation | Planned for public edition |
-| V · Intelligence | Develop incident correlation, alerting and degradation analysis | Planned for public edition |
+| I · Foundation | Define standalone architecture, scope and telemetry contracts | Documented |
+| II · Laboratory | Build reproducible synthetic observations and fault scenarios | Synthetic demo available; live probes pending |
+| III · Observatory | Implement metric history and health-state visualization | In-memory rolling metrics and dashboard available |
+| IV · Geography | Add regional observers and geographic correlation | Schematic synthetic view available; real observers pending |
+| V · Intelligence | Develop incident correlation, alerting and degradation analysis | State-transition timeline available; advanced correlation pending |
 | VI · Integration | Document adapter interfaces and operational deployment | Planned for public edition |
 
-## 07 / Repository status
+## 07 / Standalone demonstration
 
-This public repository currently serves as the architectural and research presentation of REXHammock.
+**Version: 0.1.0-demo.** A new, independently authored demonstration of the REXHammock concept, not a copy of the original private laboratory.
 
-The independently publishable implementation, installation instructions, benchmark results and technical demonstrations will be documented when they are available and have been reviewed for disclosure. No production infrastructure, proprietary third-party implementation or operational secrets are included in this presentation.
+The demo is local-first and dependency-free at runtime apart from a modern browser and a local static HTTP server. It does not probe real network targets, collect production telemetry, or incorporate external application source code.
 
-There is no publicly verified runnable release in this repository at this stage.
+### Run locally
+
+Clone the public repository:
+
+```bash
+git clone https://github.com/mozartCuman/REXHammock.git
+cd REXHammock
+```
+
+With Python 3, start a loopback-only static server. On Windows:
+
+```cmd
+py -m http.server 8765 --bind 127.0.0.1
+```
+
+On Linux or macOS:
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) in a modern browser. Stop the server with Ctrl+C. If port 8765 is occupied, select another available port and use the corresponding URL.
+
+### Explore the observatory
+
+- Six fictional observation points labeled with real geographic regions.
+- Normal operation, outage, latency degradation and missing-observer scenarios.
+- Rolling availability and coverage metrics, with unknown samples excluded from availability rather than treated as healthy.
+- Mean latency of responding samples and current observer status.
+- Incident state-transition history, including recovery.
+- Pause, single-step and reset controls.
+
+All measurements and links are synthetic, generated deterministically from the simulation tick. The geographic diagram is schematic, not a real route map. History is in memory and is reset on reload. The 60-tick window is not a production SLA measurement.
+
+### Repository layout
+
+```text
+REXHammock/
+├── assets/logo.svg          # Vector adaptation of the crown-and-hammock identity
+├── src/core.mjs             # Deterministic simulation and health calculations
+├── tests/core.test.mjs      # Core unit tests
+├── index.html               # Standalone observatory UI
+├── RIGHTS.md                # Rights-reservation notice
+└── README.md
+```
+
+### Test the core
+
+With Node.js 20 or later:
+
+```bash
+node --test tests/core.test.mjs
+```
+
+The 11 test cases cover healthy observations, outages, missing observations, degradation, availability and coverage, transition recovery, bounded history and determinism. The core logic was exercised during authoring; browser rendering and the Node test runner have not yet been independently validated.
+
+### Scope and disclosure
+
+The public edition contains only a new synthetic implementation and public-facing documentation. It is not the original private laboratory and should not be considered a production-ready monitoring platform. Live data collection, persistence, public integration contracts and independent deployment validation remain pending.
 
 ## 08 / Intellectual property
 
@@ -136,7 +196,7 @@ This project is publicly presented for portfolio and research visibility. It is 
 
 Any additional permission must be obtained separately in writing from the relevant rights holder.
 
-This is a rights-reservation notice, not a finalized custom licensing agreement.
+See [RIGHTS.md](RIGHTS.md) for the repository rights notice. This is not a finalized custom licensing agreement.
 
 ## 09 / Author
 
