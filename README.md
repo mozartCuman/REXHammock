@@ -9,7 +9,7 @@
 *The king rests. The network never sleeps.*
 
 ![REX Systems](https://img.shields.io/badge/REX-SYSTEMS-C7A66A?style=for-the-badge&labelColor=0B1628)
-![Status](https://img.shields.io/badge/STATUS-0.1.0--DEMO-0B1628?style=for-the-badge)
+![Status](https://img.shields.io/badge/STATUS-0.2.0--DEMO-0B1628?style=for-the-badge)
 ![Architecture](https://img.shields.io/badge/ARCHITECTURE-MODULAR-0B1628?style=for-the-badge)
 ![Rights](https://img.shields.io/badge/RIGHTS-RESERVED-C7A66A?style=for-the-badge&labelColor=0B1628)
 
@@ -35,7 +35,7 @@ REXHammock is intended to operate as an independent system, with explicit integr
 
 ## 02 / Capabilities
 
-The following capabilities define the long-term target scope. The public standalone demo implements synthetic health states, latency, regional visualization, rolling metrics and a state-transition timeline. Live probes, persistent telemetry and integration adapters remain future work.
+The following capabilities define the long-term target scope. The public standalone demo implements synthetic health states, latency, regional visualization, rolling metrics and a state-transition timeline. Remote probes, persistent telemetry and integration adapters remain future work.
 
 | Domain | Intended capability |
 | :--- | :--- |
@@ -109,7 +109,7 @@ Route information is an observation from a particular vantage point, not a guara
 | Phase | Objective | Public status |
 | :--- | :--- | :--- |
 | I · Foundation | Define standalone architecture, scope and telemetry contracts | Documented |
-| II · Laboratory | Build reproducible synthetic observations and fault scenarios | Synthetic demo available; live probes pending |
+| II · Laboratory | Build reproducible synthetic observations and fault scenarios | Synthetic demo available; optional same-origin HTTP check |
 | III · Observatory | Implement metric history and health-state visualization | In-memory rolling metrics and dashboard available |
 | IV · Geography | Add regional observers and geographic correlation | Schematic synthetic view available; real observers pending |
 | V · Intelligence | Develop incident correlation, alerting and degradation analysis | State-transition timeline available; advanced correlation pending |
@@ -117,7 +117,7 @@ Route information is an observation from a particular vantage point, not a guara
 
 ## 07 / Standalone demonstration
 
-**Version: 0.1.0-demo.** A new, independently authored demonstration of the REXHammock concept, not a copy of the original private laboratory.
+**Version: 0.2.0-demo.** A new, independently authored demonstration of the REXHammock concept, not a copy of the original private laboratory.
 
 The demo is local-first and dependency-free at runtime apart from a modern browser and a local static HTTP server. It does not probe real network targets, collect production telemetry, or incorporate external application source code.
 
@@ -153,13 +153,23 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765) in a modern browser. Stop th
 - Incident state-transition history, including recovery.
 - Pause, single-step and reset controls.
 
-All measurements and links are synthetic, generated deterministically from the simulation tick. The geographic diagram is schematic, not a real route map. History is in memory and is reset on reload. The 60-tick window is not a production SLA measurement.
+Regional measurements and links are synthetic, generated deterministically from the simulation tick. The geographic diagram is schematic, not a real route map. History is in memory and is reset on reload. The 60-tick window is not a production SLA measurement.
+
+### Measurement boundaries
+
+- The optional experimental check sends a real HEAD request for the local logo every five seconds after completion, with a three-second timeout. Browser elapsed time includes server processing. Stop checks separately from Pause.
+- Regional loss models batches of 100 attempts per known tick, with 0, 8 or 100 failures for healthy, degraded or down states. Jitter is the mean absolute latency change between adjacent responding ticks. Missing responses break pairs.
+- Compare regional, hub and mesh diagrams. Switching links changes visualization only. Acknowledge active incidents until automatic recovery. Export only synthetic observations and transitions as JSON.
+- The dashboard imports the simulation core and metrics module. The latter exposes an injectable HTTP request function. No configuration or package installation is required.
 
 ### Repository layout
 
 ```text
 REXHammock/
 ├── assets/logo.svg          # Vector adaptation of the crown-and-hammock identity
+├── src/dashboard.mjs        # Interface and timers
+├── src/metrics.mjs          # Quality, incidents, topology and HTTP
+├── tests/metrics.test.mjs   # Integration and metric tests
 ├── src/core.mjs             # Deterministic simulation and health calculations
 ├── tests/core.test.mjs      # Core unit tests
 ├── index.html               # Standalone observatory UI
@@ -172,14 +182,14 @@ REXHammock/
 With Node.js 20 or later:
 
 ```bash
-node --test tests/core.test.mjs
+node --test
 ```
 
-The 11 test cases cover healthy observations, outages, missing observations, degradation, availability and coverage, transition recovery, bounded history and determinism. The core logic was exercised during authoring; browser rendering and the Node test runner have not yet been independently validated.
+Tests cover the simulation, transitions, rolling windows, quality, incident recovery, topology and request failures.
 
 ### Scope and disclosure
 
-The public edition contains only a new synthetic implementation and public-facing documentation. It is not the original private laboratory and should not be considered a production-ready monitoring platform. Live data collection, persistence, public integration contracts and independent deployment validation remain pending.
+The public edition contains only a new synthetic implementation and public-facing documentation. It is not the original private laboratory and should not be considered a production-ready monitoring platform. Remote collection, persistence, public integration contracts and independent deployment validation remain pending.
 
 ## 08 / Intellectual property
 
